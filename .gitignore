@@ -1,0 +1,31 @@
+# Entorno virtual
+venv/
+.venv/
+
+# Variables de entorno
+.env
+.env.*
+
+# Permitir plantilla de configuración
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Archivos generados
+reports/*
+uploads/*
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos cargados
+backend/uploads/*
+!backend/uploads/.gitkeep
