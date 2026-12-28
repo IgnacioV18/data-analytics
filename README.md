@@ -4,7 +4,7 @@ Aplicación web para la carga, procesamiento, análisis estadístico y limpieza 
 
 Data Analytics permite visualizar información, obtener estadísticas descriptivas, identificar problemas de calidad de datos y generar archivos procesados mediante una interfaz interactiva.
 
-El proyecto está desarrollado con Python, FastAPI, PostgreSQL y Streamlit, integrando herramientas de análisis y visualización de datos.
+El proyecto está desarrollado con Python, FastAPI, PostgreSQL, Streamlit y Docker, integrando herramientas de análisis y visualización de datos.
 
 ## 🖥️ Vista previa
 
@@ -56,6 +56,8 @@ El proyecto está desarrollado con Python, FastAPI, PostgreSQL y Streamlit, inte
 | OpenPyXL | Procesamiento de archivos Excel |
 | Pydantic | Validación de datos |
 | Pytest | Pruebas automatizadas |
+| Docker | Contenerización de servicios |
+| Docker Compose | Orquestación de contenedores |
 
 ## 🏗️ Arquitectura
 
@@ -65,6 +67,8 @@ El proyecto utiliza una arquitectura separada en dos componentes principales:
 - **Frontend:** interfaz desarrollada con Streamlit, encargada de la interacción con el usuario y la visualización de resultados.
 
 PostgreSQL almacena la información de los archivos cargados y las operaciones realizadas.
+
+Docker Compose permite ejecutar los tres servicios de forma independiente y coordinada: frontend, backend y base de datos.
 
 ## 📂 Estructura del proyecto
 
@@ -81,16 +85,20 @@ data-analytics/
 │   │   ├── utils/
 │   │   └── main.py
 │   ├── tests/
-│   └── uploads/
+│   ├── uploads/
+│   └── Dockerfile
 ├── frontend/
 │   ├── services/
 │   ├── views/
-│   └── app.py
+│   ├── app.py
+│   └── Dockerfile
 ├── docs/
-│   ├── screenshots/
+│   └── screenshots/
 ├── reports/
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
+├── docker-compose.yml
 ├── pytest.ini
 ├── requirements.txt
 └── README.md
@@ -98,12 +106,17 @@ data-analytics/
 
 ## ⚙️ Requisitos previos
 
-Antes de ejecutar el proyecto, es necesario contar con:
+Para ejecutar el proyecto localmente:
 
 - Python 3.12.
 - PostgreSQL.
 - Git.
 - pip.
+
+Para ejecutar el proyecto mediante Docker:
+
+- Docker Desktop.
+- Docker Compose.
 
 ## 🚀 Instalación y configuración
 
@@ -150,7 +163,55 @@ Crear previamente la base de datos `data_analytics_db` en PostgreSQL.
 
 **Importante:** configurar las credenciales correspondientes a tu instalación local. No publicar el archivo `.env`.
 
-## ▶️ Ejecución del proyecto
+## 🐳 Ejecución con Docker
+
+Docker Compose permite iniciar PostgreSQL, FastAPI y Streamlit sin necesidad de instalar manualmente sus dependencias en el equipo.
+
+### 1. Construir e iniciar los servicios
+
+Desde la raíz del proyecto, ejecutar:
+
+```powershell
+docker compose up -d --build
+```
+
+Este comando construye las imágenes e inicia los tres contenedores.
+
+### 2. Verificar los contenedores
+
+```powershell
+docker compose ps
+```
+
+Los servicios disponibles son:
+
+| Servicio | Dirección |
+|---|---|
+| Streamlit | http://localhost:8501 |
+| FastAPI | http://localhost:8000 |
+| Documentación de la API | http://localhost:8000/docs |
+| PostgreSQL | localhost:5432 |
+
+### 3. Detener los servicios
+
+```powershell
+docker compose down
+```
+
+Este comando detiene y elimina los contenedores, pero conserva los datos almacenados en los volúmenes.
+
+**Importante:** no utilizar `docker compose down -v` si se desea conservar la información de PostgreSQL.
+
+### 4. Persistencia de datos
+
+El proyecto utiliza volúmenes de Docker para conservar la información:
+
+- **PostgreSQL:** los registros se mantienen mediante el volumen `postgres_data`.
+- **Archivos cargados:** se almacenan en `backend/uploads`, mediante un volumen compartido con el equipo local.
+
+Los valores predeterminados de las credenciales de PostgreSQL en `docker-compose.yml` están destinados exclusivamente al desarrollo local. Deben cambiarse antes de utilizar el proyecto en un entorno de despliegue.
+
+## ▶️ Ejecución local sin Docker
 
 El backend y el frontend deben ejecutarse en terminales independientes.
 
@@ -194,23 +255,28 @@ Las pruebas actuales verifican funcionalidades del servicio de limpieza, incluye
 
 ## 📸 Capturas de pantalla
 
-<!-- Las capturas se añadirán durante la preparación del README -->
-
 ### Dashboard
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ### Gestión de archivos
+
 ![Gestión de archivos](docs/screenshots/archivos_1.png)
+
 ![Detalles y vista previa del archivo](docs/screenshots/archivos_2.png)
 
 ### Análisis estadístico
+
 ![Estadísticas descriptivas](docs/screenshots/analisis_1.png)
+
 ![Gráfico de distribución de datos](docs/screenshots/analisis_2.png)
 
 ### Limpieza de datos
+
 ![Limpieza de datos](docs/screenshots/limpieza.png)
 
 ### Historial de operaciones
+
 ![Historial](docs/screenshots/historial.png)
 
 ## 👨‍💻 Autor
